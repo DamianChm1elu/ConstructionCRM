@@ -1,0 +1,133 @@
+<UserControl x:Class="ConstructionCRM.Desktop.Views.OrderDetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid Background="#F8FAFC">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Background="White" Padding="20" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0">
+            <StackPanel Orientation="Horizontal">
+                <Button Command="{Binding GoBackCommand}" Content="⬅ Wróć" Margin="0,0,20,0" Padding="10,5" Background="Transparent" BorderBrush="#CBD5E1" BorderThickness="1"/>
+                <TextBlock Text="{Binding PageTitle}" FontSize="24" FontWeight="Bold" Foreground="#1E293B" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Content -->
+        <ScrollViewer Grid.Row="1" Padding="20">
+            <ScrollViewer.RenderTransform>
+                <TranslateTransform/>
+            </ScrollViewer.RenderTransform>
+            <ScrollViewer.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="20" To="0" Duration="0:0:0.4" DecelerationRatio="0.9"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </ScrollViewer.Triggers>
+            <StackPanel>
+                <!-- Order Info -->
+                <Border Background="White" Padding="20" CornerRadius="8" BorderBrush="#E2E8F0" BorderThickness="1" Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Dane Zamówienia" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding Order.OrderNumber, StringFormat='Numer: {0}'}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding Order.OrderDate, StringFormat='Data: {0:d}'}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding Order.Status, StringFormat='Status: {0}'}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding Order.TotalAmount, StringFormat='Kwota: {0:C}'}" FontWeight="Bold" Foreground="#10B981" FontSize="16" Margin="0,10,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Klient" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding Order.Customer.Name}" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding Order.Customer.Address}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding Order.Customer.Phone}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding Order.Customer.Email}" Margin="0,0,0,5"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Windows List -->
+                <TextBlock Text="Zamówione Okna" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <DataGrid ItemsSource="{Binding Order.Windows}" AutoGenerateColumns="False" IsReadOnly="True" 
+                          Background="White" BorderBrush="#E2E8F0" BorderThickness="1" Padding="10" MinHeight="200"
+                          PreviewMouseWheel="DataGrid_PreviewMouseWheel">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nazwa / Opis" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Wymiary" Binding="{Binding Dimensions}" Width="150"/>
+                        <DataGridTextColumn Header="Profil" Binding="{Binding ProfileSystem}" Width="120"/>
+                        <DataGridTextColumn Header="Kolor" Binding="{Binding Color}" Width="120"/>
+                        <DataGridTextColumn Header="Szklenie" Binding="{Binding GlassType}" Width="120"/>
+                        <DataGridTextColumn Header="Ilość" Binding="{Binding Quantity}" Width="60"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                
+                <TextBlock Text="Brak okien w zamówieniu." 
+                           Visibility="{Binding Order.Windows.Count, Converter={StaticResource InverseBooleanConverter}, FallbackValue=Collapsed}"
+                           HorizontalAlignment="Center" Margin="0,20,0,0" Foreground="Gray"/>
+
+                <!-- Documents Section -->
+                <Grid Margin="0,30,0,10">
+                    <Grid.ColumnDefinitions>
+                         <ColumnDefinition Width="*"/>
+                         <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Dokumenty i Załączniki" FontSize="18" FontWeight="SemiBold"/>
+                    <Button Grid.Column="1" Command="{Binding AddDocumentCommand}" 
+                            Style="{StaticResource PrimaryButtonStyle}" 
+                            Padding="15,5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="+ Dodaj" Foreground="White" FontWeight="SemiBold"/>
+                            </StackPanel>
+                    </Button>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Documents}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                             <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                             <Border Background="White" CornerRadius="8" BorderBrush="#E2E8F0" BorderThickness="1" 
+                                     Margin="0,0,15,15" Padding="15" Width="140" Cursor="Hand">
+                                 <Border.InputBindings>
+                                      <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                 </Border.InputBindings>
+                                 <StackPanel>
+                                      <!-- Icon (PDF or Generic) -->
+                                      <Viewbox Width="32" Height="32" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                           <Path Data="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M13,11V18H11V11H8L12,7L16,11H13M6,22V4H13V9H18V22H6Z" Fill="#64748B"/>
+                                      </Viewbox>
+                                      <TextBlock Text="{Binding FileName}" TextWrapping="Wrap" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" FontSize="12"/>
+                                      <TextBlock Text="{Binding AddedDate, StringFormat=d}" FontSize="10" Foreground="Gray" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                 </StackPanel>
+                             </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                
+                <TextBlock Text="Brak dokumentów." 
+                           Visibility="{Binding Documents.Count, Converter={StaticResource InverseBooleanConverter}, FallbackValue=Collapsed}"
+                           HorizontalAlignment="Center" Margin="0,10,0,0" Foreground="Gray"/>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

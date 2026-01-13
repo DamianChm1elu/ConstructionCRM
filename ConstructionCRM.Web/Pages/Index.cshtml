@@ -1,0 +1,49 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Strona Główna";
+}
+
+<div class="text-center py-5">
+    <div class="mb-5">
+        <h1 class="display-4 fw-bold text-primary mb-2">Construction CRM</h1>
+        <h3 class="fw-normal text-muted">Portal Obsługi Klienta</h3>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 h-100">
+                <div class="card-body p-5">
+                    <div class="mb-4 text-primary opacity-75">
+                         <i class="bi bi-person-workspace display-1"></i>
+                    </div>
+                    <h4 class="card-title fw-bold mb-3">Strefa Klienta</h4>
+                    <p class="card-text text-muted mb-4 px-3">
+                        Zaloguj się, aby sprawdzić status swoich zamówień, 
+                        pobrać faktury oraz sprawdzić termin planowanego montażu.
+                    </p>
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <div class="d-grid gap-2">
+                             <a asp-page="/Dashboard/Index" class="btn btn-primary btn-lg shadow-sm">
+                                 <i class="bi bi-speedometer2"></i> Przejdź do Panelu
+                             </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-grid gap-2">
+                            <a asp-page="/Account/Login" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="bi bi-box-arrow-in-right"></i> Zaloguj się
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-5 text-muted small">
+        &copy; 2025 Construction CRM &bull; Wszelkie prawa zastrzeżone
+    </div>
+</div>

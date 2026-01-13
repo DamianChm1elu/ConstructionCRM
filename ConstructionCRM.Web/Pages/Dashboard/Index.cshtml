@@ -1,0 +1,79 @@
+@page
+@model ConstructionCRM.Web.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Panel Klienta";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="fw-bold text-dark">Panel Główny</h3>
+        <p class="text-muted small">Przeglądaj swoje zamówienia i sprawdzaj terminy realizacji.</p>
+    </div>
+</div>
+
+@if (Model.MyOrders.Count == 0)
+{
+    <div class="alert alert-info text-center py-5 rounded-3 border-0 shadow-sm bg-white">
+        <div class="mb-3 text-info opacity-50">
+            <i class="bi bi-inbox display-3"></i>
+        </div>
+        <h5 class="fw-bold">Brak aktywnych zamówień</h5>
+        <p class="text-muted mb-0">Nie odnotowaliśmy jeszcze żadnych zamówień przypisanych do Twojego konta.</p>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom border-light">
+            <h6 class="mb-0 fw-bold text-secondary text-uppercase small">Ostatnie Zamówienia</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-3 border-0 text-secondary small text-uppercase">Nr Zamówienia</th>
+                        <th class="py-3 border-0 text-secondary small text-uppercase">Data</th>
+                        <th class="py-3 border-0 text-secondary small text-uppercase">Status</th>
+                        <th class="py-3 border-0 text-secondary small text-uppercase">Kwota</th>
+                        <th class="py-3 border-0 text-secondary small text-uppercase">Data Montażu</th>
+                        <th class="pe-4 py-3 border-0 text-end text-secondary small text-uppercase">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.MyOrders)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-bold text-dark">@order.OrderNumber</td>
+                            <td class="text-muted">@order.OrderDate.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <span class="badge rounded-pill @Model.GetStatusColor(order.Status) px-3 py-2 fw-normal">
+                                    @Model.GetStatusLabel(order.Status)
+                                </span>
+                            </td>
+                            <td class="fw-bold text-dark">@order.TotalAmount.ToString("C")</td>
+                            <td>
+                                @if (order.InstallationDate.HasValue)
+                                {
+                                    <div class="d-flex align-items-center text-primary">
+                                        <i class="bi bi-calendar-check me-2"></i>
+                                        <span>@order.InstallationDate.Value.ToString("dd.MM.yyyy")</span>
+                                    </div>
+                                    <small class="text-muted ps-4">Godz. @order.InstallationDate.Value.ToString("HH:mm")</small>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Do ustalenia</span>
+                                }
+                            </td>
+                            <td class="pe-4 text-end">
+                                <a asp-page="/Invoices/Details" asp-route-orderId="@order.Id" class="btn btn-sm btn-outline-primary shadow-none fw-bold">
+                                    Szczegóły / Faktura <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

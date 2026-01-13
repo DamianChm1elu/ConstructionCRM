@@ -1,0 +1,108 @@
+﻿<Window x:Class="ConstructionCRM.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ConstructionCRM.Desktop"
+        xmlns:vm="clr-namespace:ConstructionCRM.Desktop.ViewModels"
+        xmlns:v="clr-namespace:ConstructionCRM.Desktop.Views"
+        mc:Ignorable="d"
+        Title="ConstructionCRM" Height="768" Width="1024"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Background="#F8FAFC">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource SidebarBrush}"  
+                Visibility="{Binding IsSidebarVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"
+                Width="220">
+            <StackPanel Margin="10,20">
+                <TextBlock Text="Construction CRM" 
+                           Foreground="White" 
+                           FontSize="18" 
+                           FontWeight="Bold" 
+                           Margin="10,0,0,30" 
+                           HorizontalAlignment="Left"/>
+                
+                <Button Content="📊 Dashboard" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsDashboardVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="📋 Zamówienia" Command="{Binding NavigateCommand}" CommandParameter="Orders" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsOrdersVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="👥 Klienci" Command="{Binding NavigateCommand}" CommandParameter="Customers" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsCustomersVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="📦 Magazyn" Command="{Binding NavigateCommand}" CommandParameter="Inventory" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsInventoryVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="📅 Terminarz" Command="{Binding NavigateCommand}" CommandParameter="Schedule" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsScheduleVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                
+                <Separator Background="#334155" Margin="5,10"/>
+                <TextBlock Text="Zarządzanie" Foreground="#94A3B8" FontSize="12" Margin="10,0,0,5"/>
+                
+                <Button Content="👥 Użytkownicy" Command="{Binding NavigateCommand}" CommandParameter="Users" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsUsersVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="👷 Ekipy" Command="{Binding NavigateCommand}" CommandParameter="Teams" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsTeamsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="💬 Czat" Command="{Binding NavigateCommand}" CommandParameter="Chat" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsChatVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="📍 GPS" Command="{Binding NavigateCommand}" CommandParameter="Gps" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsGpsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="⏱ Czas Pracy" Command="{Binding NavigateCommand}" CommandParameter="WorkTime" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsWorkTimeVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="📈 Raporty" Command="{Binding NavigateCommand}" CommandParameter="Reports" Style="{StaticResource SidebarButtonStyle}" Visibility="{Binding IsReportsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                
+                <Separator Background="#334155" Margin="5,20"/>
+                
+                <Button Content="🚪 Wyloguj" Command="{Binding NavigateCommand}" CommandParameter="Logout" Style="{StaticResource SidebarButtonStyle}" Foreground="#EF4444"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Header -->
+                <RowDefinition Height="*"/>    <!-- Content -->
+            </Grid.RowDefinitions>
+
+            <!-- Header Bar -->
+            <Border Grid.Row="0" Background="White" Padding="20" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Page Title -->
+                    <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold" Foreground="#1E293B" VerticalAlignment="Center"/>
+
+                    <!-- Search Bar -->
+                    <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="8" Padding="5" Width="300" 
+                             Visibility="{Binding IsSidebarVisible, Converter={StaticResource BooleanToVisibilityConverter}}"> 
+                             <!-- Hide on Login screen -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="🔍" Margin="10,0,5,0" VerticalAlignment="Center" Foreground="#64748B"/>
+                            <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                                     Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"
+                                     FontSize="14" Foreground="#334155" Padding="5">
+                                 <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding PerformSearchCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Grid.Column="2" Content="Szukaj" Command="{Binding PerformSearchCommand}" 
+                                    Background="#2563EB" Foreground="White" BorderThickness="0" 
+                                    Padding="10,5" Margin="5,0,0,0" FontSize="12">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="6"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- View Content -->
+            <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" Margin="20"/>
+        </Grid>
+    </Grid>
+</Window>

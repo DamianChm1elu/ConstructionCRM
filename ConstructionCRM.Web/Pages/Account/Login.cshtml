@@ -1,0 +1,49 @@
+@page
+@model ConstructionCRM.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Logowanie - Portal Klienta";
+}
+
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0">Portal Klienta</h4>
+                    <small>Construction CRM</small>
+                </div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @Model.ErrorMessage
+                        </div>
+                    }
+
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="Email" class="form-label">Adres Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="Email" name="Email" placeholder="name@example.com" required asp-for="Email">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="Password" class="form-label">Hasło</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="Password" name="Password" placeholder="Twoje hasło" required asp-for="Password">
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Zaloguj się</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3 text-muted">
+                    <small>Zapomniałeś hasła? Skontaktuj się z biurem obsługi.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

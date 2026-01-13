@@ -1,0 +1,114 @@
+<UserControl x:Class="ConstructionCRM.Desktop.Views.GpsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:converters="clr-namespace:ConstructionCRM.Desktop.Converters"
+             xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid Background="#F8FAFC">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Background="White" Padding="20" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Lokalizacja Ekip (GPS Live)" FontSize="24" FontWeight="Bold" Foreground="#1E293B"/>
+                
+                <Button Command="{Binding RefreshGpsCommand}" 
+                        Margin="20,0,0,0" 
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTip="Odśwież">
+                    <Viewbox Width="20" Height="20">
+                         <Path Data="{StaticResource Icon_Refresh}" Fill="#64748B"/>
+                    </Viewbox>
+                </Button>
+
+                <TextBlock Text="Wczytuwanie mapy..." x:Name="StatusText" Margin="20,0,0,0" VerticalAlignment="Center" Foreground="Gray" Visibility="Collapsed"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main Content Grid -->
+        <Grid Grid.Row="1" Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Map Container -->
+            <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="1" Background="#E2E8F0" Margin="0,0,20,0">
+                 <gmap:GMapControl x:Name="MainMap" 
+                                  Loaded="MainMap_Loaded"
+                                  Zoom="13" 
+                                  MaxZoom="24" 
+                                  MinZoom="2" 
+                                  HorizontalAlignment="Stretch" 
+                                  VerticalAlignment="Stretch"
+                                  CanDragMap="True" 
+                                  MouseWheelZoomType="MousePositionAndCenter" 
+                                  MouseWheelZoomEnabled="True"/>
+            </Border>
+            
+            <!-- Sidebar: Vehicle List -->
+            <Border Grid.Column="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    
+                    <Border Background="#F1F5F9" Padding="15" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0">
+                        <TextBlock Text="Aktywne Pojazdy" FontWeight="Bold" FontSize="16" Foreground="#334155"/>
+                    </Border>
+                    
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" 
+                             BorderThickness="0" Background="Transparent" AlternationCount="2">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="10"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#EFF6FF"/>
+                                        <Setter Property="BorderBrush" Value="#3B82F6"/>
+                                        <Setter Property="BorderThickness" Value="4,0,0,0"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <!-- Icon -->
+                                    <Border Width="40" Height="40" CornerRadius="20" Background="#F1F5F9" VerticalAlignment="Center" Margin="0,0,15,0">
+                                        <TextBlock Text="🚚" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18"/>
+                                    </Border>
+                                    
+                                    <!-- Info -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding TeamName}" FontWeight="SemiBold" FontSize="14" Foreground="#1E293B"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                            <TextBlock Text="Prędkość: " Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="{Binding TeamId}" Foreground="#0F172A" FontSize="12"/> <!-- Using TeamId as Speed placeholder based on GpsService logic -->
+                                            <TextBlock Text=" km/h" Foreground="#64748B" FontSize="12"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding LastUpdated, StringFormat='Aktualizacja: {0:HH:mm}'}" Foreground="#94A3B8" FontSize="11" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

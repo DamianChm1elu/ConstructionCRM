@@ -1,0 +1,85 @@
+@page
+@model ConstructionCRM.Web.Pages.Account.Manage.IndexModel
+@{
+    ViewData["Title"] = "Ustawienia Konta";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="fw-bold text-dark">Ustawienia</h3>
+        <p class="text-muted small">Zarządzaj swoimi danymi i bezpieczeństwem.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @Model.StatusMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 border-bottom border-light">
+                 <h6 class="mb-0 fw-bold text-secondary text-uppercase small">Dane Kontaktowe</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Input.Phone" class="form-label small text-muted text-uppercase fw-bold"></label>
+                        <input asp-for="Input.Phone" class="form-control" />
+                        <span asp-validation-for="Input.Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Address" class="form-label small text-muted text-uppercase fw-bold"></label>
+                        <input asp-for="Input.Address" class="form-control" />
+                        <span asp-validation-for="Input.Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.PostalCode" class="form-label small text-muted text-uppercase fw-bold"></label>
+                            <input asp-for="Input.PostalCode" class="form-control" />
+                            <span asp-validation-for="Input.PostalCode" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.City" class="form-label small text-muted text-uppercase fw-bold"></label>
+                            <input asp-for="Input.City" class="form-control" />
+                            <span asp-validation-for="Input.City" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4 border-light"/>
+                    <h6 class="mb-3 fw-bold text-secondary text-uppercase small">Zmiana Hasła (Opcjonalne)</h6>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.CurrentPassword" class="form-label small text-muted text-uppercase fw-bold"></label>
+                        <input asp-for="Input.CurrentPassword" class="form-control" />
+                        <span asp-validation-for="Input.CurrentPassword" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Input.NewPassword" class="form-label small text-muted text-uppercase fw-bold"></label>
+                        <input asp-for="Input.NewPassword" class="form-control" />
+                        <span asp-validation-for="Input.NewPassword" class="text-danger"></span>
+                    </div>
+                     <div class="mb-3">
+                        <label asp-for="Input.ConfirmPassword" class="form-label small text-muted text-uppercase fw-bold"></label>
+                        <input asp-for="Input.ConfirmPassword" class="form-control" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary shadow-sm px-4">Zapisz Zmiany</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

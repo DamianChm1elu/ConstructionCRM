@@ -1,0 +1,241 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bs-primary: #2563EB;
+  /* Modern Blue */
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-body-bg: #F8FAFC;
+  /* Slate-50 */
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --card-shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+body {
+  margin-bottom: 60px;
+  color: #334155;
+  /* Slate-700 */
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: #1E293B;
+  /* Slate-800 */
+  font-weight: 600;
+}
+
+/* Navbar Tweaks */
+.navbar {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: #64748B !important;
+  /* Slate-500 */
+  transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #2563EB !important;
+}
+
+/* Card Styling */
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Button Styling */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 0.6rem 1.2rem;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: #2563EB;
+  border-color: #2563EB;
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: #1D4ED8;
+  border-color: #1D4ED8;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 8px -1px rgba(37, 99, 235, 0.4);
+}
+
+/* Table Styling */
+.table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table thead th {
+  background-color: #F1F5F9;
+  /* Slate-100 */
+  color: #475569;
+  font-weight: 600;
+  border-bottom: 2px solid #E2E8F0;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+}
+
+/* Utilities */
+.text-primary {
+  color: #2563EB !important;
+}
+
+.bg-light {
+  background-color: #F8FAFC !important;
+}
+
+.shadow-soft {
+  box-shadow: var(--card-shadow) !important;
+}
+
+.rounded-xl {
+  border-radius: 1rem !important;
+}
+
+/* Layout Wrapper */
+.d-flex.toggled #sidebar-wrapper {
+  margin-left: 0;
+}
+
+#wrapper {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#sidebar-wrapper {
+  min-height: 100vh;
+  margin-left: -15rem;
+  transition: margin .25s ease-out;
+  background-color: #1E293B;
+  /* Slate-800 */
+  color: white;
+  width: 15rem;
+  position: fixed;
+  z-index: 1000;
+}
+
+#sidebar-wrapper .sidebar-heading {
+  padding: 0.875rem 1.25rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+  background-color: #0F172A;
+  /* Slate-900 */
+  color: white;
+  display: flex;
+  align-items: center;
+  height: 60px;
+}
+
+#sidebar-wrapper .list-group {
+  width: 15rem;
+}
+
+#page-content-wrapper {
+  min-width: 100vw;
+  width: 100%;
+  margin-left: 0;
+  transition: margin .25s ease-out;
+  background-color: #F1F5F9;
+}
+
+/* Sidebar toggled state (Desktop default) */
+@media (min-width: 768px) {
+  #sidebar-wrapper {
+    margin-left: 0;
+  }
+
+  #page-content-wrapper {
+    min-width: 0;
+    width: 100%;
+    margin-left: 15rem;
+  }
+
+  body.sb-sidenav-toggled #sidebar-wrapper {
+    margin-left: -15rem;
+  }
+
+  body.sb-sidenav-toggled #page-content-wrapper {
+    margin-left: 0;
+  }
+}
+
+/* Sidebar Links */
+.list-group-item {
+  border: none;
+  padding: 1rem 1.25rem;
+  font-size: 1rem;
+  background-color: transparent;
+  color: #94A3B8;
+  /* Slate-400 */
+  transition: all 0.2s;
+}
+
+.list-group-item:hover {
+  background-color: #334155;
+  /* Slate-700 */
+  color: white;
+}
+
+.list-group-item.active {
+  background-color: #2563EB;
+  color: white;
+  border-left: 4px solid #60A5FA;
+}
+
+.list-group-item i {
+  margin-right: 0.5rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* Top Navbar */
+.top-navbar {
+  height: 60px;
+  background-color: white;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
+
+/* Content Area */
+.container-fluid {
+  padding: 2rem;
+}
+
+/* Form Controls */
+.form-control {
+  border-radius: 6px;
+  border-color: #E2E8F0;
+  padding: 0.6rem 1rem;
+}
+
+.form-control:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}

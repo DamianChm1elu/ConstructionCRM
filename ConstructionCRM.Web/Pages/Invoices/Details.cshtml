@@ -1,0 +1,212 @@
+@page "{orderId:int}"
+@model ConstructionCRM.Web.Pages.Invoices.DetailsModel
+@{
+    ViewData["Title"] = $"Faktura do Zamówienia #{Model.Order.OrderNumber}";
+    var creationDate = Model.Order.OrderDate;
+    var dueDate = Model.Order.InstallationDate ?? Model.Order.OrderDate.AddDays(14);
+}
+
+<div class="container mt-4">
+    
+    <!-- Pasek narzędzi -->
+    <div class="d-print-none mb-4 d-flex justify-content-between align-items-center">
+        <a asp-page="/Dashboard/Index" class="btn btn-light text-muted fw-bold">
+            <i class="bi bi-arrow-left"></i> Powrót
+        </a>
+        <button onclick="window.print()" class="btn btn-primary shadow-sm">
+            <i class="bi bi-printer-fill"></i> Drukuj / Pobierz PDF
+        </button>
+    </div>
+
+    <!-- Widok Faktury -->
+    <div class="card shadow-lg border-0 p-5 bg-white rounded-xl mb-5" id="invoice">
+        
+        <!-- Nagłówek -->
+        <div class="row mb-5 align-items-center">
+            <div class="col-6">
+                <h2 class="text-primary fw-bold mb-1"><i class="bi bi-building-fill-check"></i> Construction CRM</h2>
+                <div class="text-muted small">
+                    <p class="mb-0">ul. Budowlana 12/4, 00-123 Warszawa</p>
+                    <p class="mb-0">NIP: 123-456-78-90 &bull; +48 123 456 789</p>
+                    <p class="mb-0">biuro@constructioncrm.local</p>
+                </div>
+            </div>
+            <div class="col-6 text-end">
+                <h4 class="text-uppercase text-muted fw-bold mb-1">Zamówienie</h4>
+                <h2 class="fw-bold mb-3">#@Model.Order.OrderNumber</h2>
+                 <div class="mt-2 text-muted">
+                    <p class="mb-0">Data wystawienia: <strong>@creationDate.ToString("dd.MM.yyyy")</strong></p>
+                    <p class="mb-0">Data realizacji: <strong>@(Model.Order.InstallationDate?.ToString("dd.MM.yyyy") ?? "Do ustalenia")</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4 border-light" />
+
+        <!-- Nabywca -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="bg-light p-4 rounded-3 border border-light">
+                    <h6 class="text-uppercase text-primary fw-bold mb-3 small">Nabywca</h6>
+                    <h4 class="fw-bold mb-1">@Model.Customer.FullName</h4>
+                    <p class="mb-0 text-muted">@Model.Customer.Address</p>
+                    <p class="mb-0 text-muted">@Model.Customer.PostalCode @Model.Customer.City</p>
+                    <div class="mt-2 small text-muted">
+                        @if (!string.IsNullOrEmpty(Model.Customer.Phone)) { <span class="me-3"><i class="bi bi-telephone"></i> @Model.Customer.Phone</span> }
+                        <span><i class="bi bi-envelope"></i> @Model.Customer.Email</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela -->
+        <div class="table-responsive mb-4">
+            <table class="table table-hover border-light">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="py-3 ps-4 border-0 rounded-start">Lp.</th>
+                        <th class="py-3 border-0">Opis / Produkt</th>
+                        <th class="py-3 text-center border-0">Ilość</th>
+                        <th class="py-3 pe-4 text-end border-0 rounded-end">Wartość</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Order.Items != null && Model.Order.Items.Any())
+                    {
+                        int lp = 1;
+                        foreach (var item in Model.Order.Items)
+                        {
+                            <tr>
+                                <td class="ps-4">@(lp++)</td>
+                                <td>
+                                    <strong class="text-dark">@(item.Item?.Name ?? "Produkt")</strong>
+                                    <div class="small text-muted">@item.Item?.Description</div>
+                                </td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="pe-4 text-end fw-bold text-dark">@item.TotalPrice.ToString("C")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <!-- Fallback dla starych zamówień bez Items -->
+                        <tr>
+                            <td class="ps-4">1</td>
+                            <td>
+                                <strong class="text-dark">Montaż Stolarki Okiennej</strong>
+                                <div>@Model.Order.WindowType</div>
+                                <div class="small text-muted">
+                                    <span class="badge bg-light text-dark me-1">@Model.Order.Measurements</span>
+                                    <span class="badge bg-light text-dark">@Model.Order.Color</span>
+                                </div>
+                                <div class="small text-muted mt-1">@Model.Order.AdditionalFeatures</div>
+                            </td>
+                            <td class="text-center">1</td>
+                            <td class="pe-4 text-end fw-bold text-dark">@Model.Order.TotalAmount.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Podsumowanie -->
+        <div class="row justify-content-end">
+            <div class="col-md-5">
+                <div class="bg-light p-4 rounded-3">
+                    <table class="table table-borderless table-sm mb-0">
+                        <tr>
+                             <td class="text-end text-muted pb-2">Suma całkowita:</td>
+                             <td class="text-end fw-bold fs-5 pb-2">@Model.Order.TotalAmount.ToString("C")</td>
+                        </tr>
+                        @if (Model.Order.AdvancePayment > 0)
+                        {
+                            <tr>
+                                <td class="text-end text-muted">Zapłacona zaliczka:</td>
+                                <td class="text-end text-success fw-bold">-@Model.Order.AdvancePayment.ToString("C")</td>
+                            </tr>
+                            <tr><td colspan="2"><hr class="my-2 border-secondary opacity-25"/></td></tr>
+                            <tr>
+                                 <td class="text-end fw-bold text-dark">Do zapłaty:</td>
+                                 <td class="text-end fw-bold fs-4 text-primary">@((Model.Order.TotalAmount - Model.Order.AdvancePayment).ToString("C"))</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+
+         <div class="mt-5 text-center text-muted small">
+             <p>Dziękujemy za zaufanie! Dokument wygenerowany elektronicznie.</p>
+         </div>
+
+    </div>
+</div>
+
+<style>
+    @@media print {
+        @@page { size: auto; margin: 0mm; }
+        body { margin: 10mm; background-color: white !important; }
+        nav, footer, .d-print-none { display: none !important; }
+        .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+        #invoice { margin-top: 0 !important; }
+    }
+    .signature-box {
+        border-top: 1px dotted #94A3B8;
+        width: 100%;
+        margin-top: 60px;
+        text-align: center;
+        padding-top: 10px;
+    }
+</style>
+
+<!-- Sekcja Podpisu (Widoczna na wydruku) -->
+<div class="container mt-5 pt-5 pb-5 d-none d-print-block">
+    <div class="row">
+        <div class="col-6 pe-5">
+            <div class="signature-box">
+                <small class="text-uppercase fw-bold text-muted">Podpis Sprzedawcy</small>
+            </div>
+        </div>
+        <div class="col-6 ps-5">
+             <div class="signature-box">
+                <small class="text-uppercase fw-bold text-muted">Podpis Nabywcy (Klienta)</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sekcja Wgrywania Skany (Tylko na ekranie) -->
+<div class="container d-print-none mt-4 mb-5">
+    <div class="card shadow-soft border-0 rounded-xl overflow-hidden">
+        <div class="card-header bg-white border-bottom border-light p-4">
+             <h5 class="card-title fw-bold text-primary mb-0"><i class="bi bi-cloud-upload-fill"></i> Prześlij podpisaną fakturę</h5>
+        </div>
+        <div class="card-body p-4 bg-light">
+            <p class="text-muted mb-4">Jeśli posiadasz skan podpisanej przez obie strony faktury, wgraj go tutaj. Dokument zostanie automatycznie dołączony do Twojego zamówienia.</p>
+            
+            @if(Model.UploadSuccess)
+            {
+                <div class="alert alert-success d-flex align-items-center rounded-3 shadow-sm border-0 mb-4">
+                    <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Sukces!</strong> Plik został przesłany pomyślnie.
+                    </div>
+                </div>
+            }
+
+            <form method="post" enctype="multipart/form-data" class="row g-3 align-items-center">
+                <div class="col-md-9">
+                    <label for="invoiceScan" class="visually-hidden">Wybierz plik</label>
+                    <input type="file" class="form-control form-control-lg bg-white" id="invoiceScan" name="InvoiceScan" accept=".pdf,.jpg,.jpeg,.png" required>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                            <i class="bi bi-send-fill"></i> Wyślij
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
